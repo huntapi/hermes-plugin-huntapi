@@ -93,7 +93,7 @@ Some links cannot be read or downloaded: private videos, deleted ones, age-restr
 
 ## What it does on your machine
 
-- **Network:** calls `https://api.huntapi.com` only, with your `HUNTAPI_API_KEY`. Calls use credits on your HuntAPI account.
+- **Network:** calls `https://api.huntapi.com` only, with your `HUNTAPI_API_KEY`. Calls use credits on your HuntAPI account. A redirect to any other address is refused, so the key never leaves the API host.
 - **Credentials:** reads the key only through Hermes's secret scope. It stores nothing.
 - **Nothing else:** no files written, no processes started, no telemetry, no self-update. Standard library only, no dependencies.
 

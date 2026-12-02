@@ -1,5 +1,5 @@
 name: huntapi
-version: 1.1.0
+version: 1.1.1
 description: "Video and audio for Hermes: read the metadata of public videos from YouTube, TikTok, Instagram, Vimeo, X, Reddit and more, and download them as video or audio files, through the HuntAPI media API."
 author: HuntAPI
 license: MIT

@@ -11,12 +11,26 @@ from agent.secret_scope import get_secret
 
 BASE_URL = "https://api.huntapi.com"
 KEY_ENV = "HUNTAPI_API_KEY"
-USER_AGENT = "hermes-plugin-huntapi/1.1.0"
+USER_AGENT = "hermes-plugin-huntapi/1.1.1"
 TIMEOUT_SECONDS = 60
 
 
 class ApiError(Exception):
     """A failed call, with a message that can go back to the model."""
+
+
+class _SameOriginRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only on BASE_URL's scheme and host, so the API key never leaves it."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target, base = urllib.parse.urlsplit(newurl), urllib.parse.urlsplit(BASE_URL)
+        if (target.scheme, target.netloc) != (base.scheme, base.netloc):
+            raise ApiError("the API redirected to another address; the request was not followed")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+# urllib.request.urlopen copies every header, the API key included, to any redirect target.
+_OPENER = urllib.request.build_opener(_SameOriginRedirects)
 
 
 def api_key():
@@ -45,7 +59,7 @@ def get(path, params=None):
     headers["x-api-key"] = key
     request = urllib.request.Request(url, headers=headers, method="GET")
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        with _OPENER.open(request, timeout=TIMEOUT_SECONDS) as response:
             body = response.read()
     except urllib.error.HTTPError as exc:
         raise ApiError(_error_message(exc.read(), exc.code)) from None
